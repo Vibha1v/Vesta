@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+httpx
+apscheduler>=3.10
+google-genai
+chromadb
+langchain
+langchain-community
+langchain-huggingface
+langchain-text-splitters
+sentence-transformers
+Pillow
+python-dotenv
+tenacity
+python-multipart
+anthropic
+

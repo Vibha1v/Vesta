@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+data/
+voice_outputs/
+ngrok.exe
+.DS_Store
+venv/
+node_modules/

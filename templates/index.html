@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VESTA | Guardian Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #4b0082;
+            --bg: #0f0c29;
+            --glass: rgba(255, 255, 255, 0.05);
+            --text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        h1 { font-size: 2.5rem; margin-bottom: 10px; font-weight: 600; letter-spacing: -1px; }
+        p { color: rgba(255, 255, 255, 0.6); margin-bottom: 20px; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); }
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 10px rgba(138, 43, 226, 0.3); }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(138, 43, 226, 0.4); }
+
+        .senior-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .senior-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+        .senior-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .upload-area:hover { border-color: var(--primary); background: rgba(138, 43, 226, 0.05); }
+
+        .badge {
+            background: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+        .badge-safe    { background: #1b5e20; color: #69f0ae; }
+        .badge-warning { background: #bf360c; color: #ffccbc; }
+
+        #statusSection {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+        }
+        #statusSection .label {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .status-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .status-row .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .dot-green { background: #69f0ae; }
+        .dot-orange { background: #ff7043; }
+        .dot-grey { background: rgba(255,255,255,0.2); }
+
+        .btn-interview {
+            width: auto;
+            padding: 10px 20px;
+            background: linear-gradient(90deg, #00b4d8, #0077b6);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0;
+        }
+        .btn-interview:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,180,216,0.4); }
+
+        /* ── Interview Modal ── */
+        #interviewOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        #interviewOverlay.active { display: flex; }
+
+        #interviewModal {
+            background: linear-gradient(135deg, #1a1a3e, #2d2b6b);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 28px;
+            padding: 40px;
+            width: 100%;
+            max-width: 560px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: slideUp 0.35s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        #interviewModal h2 { font-size: 1.1rem; color: rgba(255,255,255,0.5); margin-bottom: 6px; }
+        #interviewModal h3 { font-size: 0.85rem; color: rgba(0,180,216,0.8); margin-bottom: 24px; letter-spacing: 1px; text-transform: uppercase; }
+
+        .progress-bar-wrap {
+            background: rgba(255,255,255,0.08);
+            border-radius: 8px;
+            height: 6px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00b4d8, #8a2be2);
+            border-radius: 8px;
+            transition: width 0.5s ease;
+        }
+
+        #questionBox {
+            font-size: 1.25rem;
+            font-weight: 400;
+            line-height: 1.6;
+            min-height: 72px;
+            margin-bottom: 24px;
+            color: #fff;
+        }
+
+        #answerInput {
+            width: 100%;
+            min-height: 100px;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            color: white;
+            font-size: 1rem;
+            resize: vertical;
+            transition: 0.3s;
+            font-family: 'Outfit', sans-serif;
+        }
+        #answerInput:focus { outline: none; border-color: #00b4d8; box-shadow: 0 0 10px rgba(0,180,216,0.25); }
+        #answerInput::placeholder { color: rgba(255,255,255,0.3); }
+
+        .interview-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .btn-submit {
+            flex: 1;
+            padding: 13px;
+            background: linear-gradient(90deg, #00b4d8, #0077b6);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,180,216,0.4); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .btn-skip {
+            padding: 13px 20px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0;
+        }
+        .btn-skip:hover { background: rgba(255,255,255,0.1); color: white; }
+
+        .thinking-dots span {
+            display: inline-block;
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #00b4d8;
+            margin: 0 3px;
+            animation: bounce 1.2s infinite;
+        }
+        .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        #completionView { text-align: center; display: none; }
+        #completionView .check { font-size: 3.5rem; margin-bottom: 16px; }
+        #completionView h2 { font-size: 1.6rem; margin-bottom: 10px; }
+        #completionView p { color: rgba(255,255,255,0.6); margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Sidebar: Registration -->
+        <div class="card">
+            <h1>VESTA</h1>
+            <p>Onboard your senior to the AI Companion Platform.</p>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Guardian Phone (with country code)</label>
+                    <input type="text" id="phone" placeholder="+919876543210" required>
+                </div>
+                <div class="form-group">
+                    <label>Senior's Name</label>
+                    <input type="text" id="seniorName" placeholder="e.g., Eleanor" required>
+                </div>
+                <div class="form-group">
+                    <label>Guardian's Name</label>
+                    <input type="text" id="guardianName" placeholder="e.g., Patricia" required>
+                </div>
+                <button type="submit">Initialize Companion</button>
+            </form>
+        </div>
+
+        <!-- Main: Active Seniors & Management -->
+        <div class="card">
+            <h2>Active Companions</h2>
+            <p>Select a companion to manage their memories and schedule.</p>
+            
+            <div class="senior-list" id="seniorList">
+                {% for senior in seniors %}
+                <div class="senior-item" onclick="selectSenior({{ senior.id }}, '{{ senior.senior_name }}')">
+                    <div>
+                        <div style="font-weight: 600;">{{ senior.senior_name }}</div>
+                        <div style="font-size: 0.8rem; color: rgba(255,255,255,0.4);">{{ senior.guardian_phone }}</div>
+                    </div>
+                    <span class="badge">Active</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div id="managePanel" style="display: none; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 id="currentSeniorName">Manage Senior</h3>
+                    <button class="btn-interview" onclick="startInterview()">✦ Start Interview</button>
+                </div>
+
+                <div id="statusSection">
+                    <div class="label">Today's Status</div>
+                    <div id="statusBody" style="color:rgba(255,255,255,0.35);font-size:0.85rem;">Select a companion to load status.</div>
+                </div>
+
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <p>📁 Drag & Drop Life Story (TXT/PDF)</p>
+                    <p style="font-size: 0.8rem;">Vesta will learn these memories instantly</p>
+                </div>
+                <input type="file" id="fileInput" style="display: none;" onchange="onFileInputChange()">
+
+                <div class="upload-area">
+                    <p>📸 Upload Family Photos</p>
+                    <p style="font-size: 0.8rem;">Gemini will caption them for nostalgia</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interview Modal -->
+    <div id="interviewOverlay">
+        <div id="interviewModal">
+            <div id="interviewView">
+                <h2>Memory Interview</h2>
+                <h3 id="interviewSeniorLabel">Loading...</h3>
+
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+
+                <div id="questionBox">
+                    <div class="thinking-dots"><span></span><span></span><span></span></div>
+                </div>
+
+                <textarea id="answerInput" placeholder="Share what you know…" rows="4"></textarea>
+
+                <div class="interview-actions">
+                    <button class="btn-submit" id="submitBtn" onclick="submitAnswer()" disabled>Submit Answer →</button>
+                    <button class="btn-skip" onclick="skipQuestion()">Skip</button>
+                    <button class="btn-skip" onclick="closeInterview()">✕</button>
+                </div>
+            </div>
+
+            <div id="completionView">
+                <div class="check">🌟</div>
+                <h2>Interview Complete!</h2>
+                <p id="completionMsg">Vesta has absorbed the memories.</p>
+                <button class="btn-submit" style="width:100%;" onclick="closeInterview()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        let selectedSeniorId = null;
+        let selectedSeniorName = null;
+
+        // ── Interview State ──────────────────────────────────────────────
+        let interviewSessionId = null;
+        let questionCount = 0;
+        const MAX_QUESTIONS = 8;
+
+        async function startInterview() {
+            if (!selectedSeniorId) return;
+
+            questionCount = 0;
+            interviewSessionId = null;
+
+            document.getElementById('interviewSeniorLabel').textContent = selectedSeniorName;
+            document.getElementById('interviewView').style.display = 'block';
+            document.getElementById('completionView').style.display = 'none';
+            document.getElementById('answerInput').value = '';
+            document.getElementById('submitBtn').disabled = true;
+            setQuestion(null); // show thinking dots
+
+            document.getElementById('interviewOverlay').classList.add('active');
+
+            try {
+                const resp = await fetch('/api/interview/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ senior_id: selectedSeniorId }),
+                });
+                const data = await resp.json();
+                if (data.error) { alert(data.error); closeInterview(); return; }
+                interviewSessionId = data.session_id;
+                setQuestion(data.question);
+            } catch (e) {
+                alert('Could not start interview. Is the server running?');
+                closeInterview();
+            }
+        }
+
+        async function submitAnswer() {
+            const answer = document.getElementById('answerInput').value.trim();
+            if (!answer || !interviewSessionId) return;
+
+            setQuestion(null); // thinking state
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('answerInput').value = '';
+
+            try {
+                const resp = await fetch('/api/interview/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: interviewSessionId, answer }),
+                });
+                const data = await resp.json();
+
+                if (data.done) {
+                    showCompletion(data.memories_added);
+                } else {
+                    questionCount++;
+                    setQuestion(data.question);
+                }
+            } catch (e) {
+                alert('Something went wrong. Please try again.');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        async function skipQuestion() {
+            if (!interviewSessionId) return;
+
+            setQuestion(null);
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('answerInput').value = '';
+
+            try {
+                const resp = await fetch('/api/interview/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: interviewSessionId, answer: '' }),
+                });
+                const data = await resp.json();
+                if (data.done) {
+                    showCompletion(data.memories_added);
+                } else {
+                    questionCount++;
+                    setQuestion(data.question);
+                }
+            } catch (e) {
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function setQuestion(text) {
+            const box = document.getElementById('questionBox');
+            const btn = document.getElementById('submitBtn');
+            const fill = document.getElementById('progressFill');
+
+            if (!text) {
+                box.innerHTML = '<div class="thinking-dots"><span></span><span></span><span></span></div>';
+                btn.disabled = true;
+            } else {
+                box.textContent = text;
+                btn.disabled = false;
+                const pct = Math.min(Math.round((questionCount / MAX_QUESTIONS) * 100), 95);
+                fill.style.width = pct + '%';
+                document.getElementById('answerInput').focus();
+            }
+        }
+
+        function showCompletion(memoriesAdded) {
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('completionMsg').textContent =
+                `Vesta learned ${memoriesAdded} new memories about ${selectedSeniorName}. The companion is now richer.`;
+            document.getElementById('interviewView').style.display = 'none';
+            document.getElementById('completionView').style.display = 'block';
+        }
+
+        function closeInterview() {
+            document.getElementById('interviewOverlay').classList.remove('active');
+            interviewSessionId = null;
+            questionCount = 0;
+        }
+
+        // Allow Enter+Shift for newlines, plain Enter to submit
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('answerInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (!document.getElementById('submitBtn').disabled) submitAnswer();
+                }
+            });
+            // Close on overlay background click
+            document.getElementById('interviewOverlay').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('interviewOverlay')) closeInterview();
+            });
+        });
+
+        // --- Improved Drag & Drop for ALL boxes ---
+        const uploadAreas = document.querySelectorAll('.upload-area');
+        
+        // Stop browser from opening files globally
+        window.addEventListener("dragover", e => e.preventDefault(), false);
+        window.addEventListener("drop", e => e.preventDefault(), false);
+
+        uploadAreas.forEach(area => {
+            ['dragover', 'dragenter'].forEach(eventName => {
+                area.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    area.style.borderColor = 'var(--primary)';
+                    area.style.background = 'rgba(138, 43, 226, 0.1)';
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                area.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    area.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                    area.style.background = 'rgba(255, 255, 255, 0.05)';
+                });
+            });
+
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload(files[0]);
+                }
+            });
+        });
+
+        registerForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('guardian_phone', document.getElementById('phone').value);
+            formData.append('senior_name', document.getElementById('seniorName').value);
+            formData.append('guardian_name', document.getElementById('guardianName').value);
+
+            const resp = await fetch('/api/register', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await resp.json();
+            if (result.status === 'success') {
+                alert('Onboarding Successful! Vesta is now listening.');
+                location.reload();
+            }
+        };
+
+        function selectSenior(id, name) {
+            selectedSeniorId = id;
+            selectedSeniorName = name;
+            document.getElementById('managePanel').style.display = 'block';
+            document.getElementById('currentSeniorName').innerText = "Manage " + name;
+            document.getElementById('managePanel').scrollIntoView({ behavior: 'smooth' });
+            fetchStatus(id);
+        }
+
+        async function fetchStatus(seniorId) {
+            document.getElementById('statusBody').innerHTML =
+                '<em style="color:rgba(255,255,255,0.3)">Loading…</em>';
+            try {
+                const resp = await fetch(`/api/status/${seniorId}`);
+                const d = await resp.json();
+
+                const safe = d.status === 'safe';
+                const headerColor = safe ? '#69f0ae' : '#ff7043';
+                const headerIcon  = safe ? '✅' : '⚠️';
+                const headerText  = safe ? 'Safe' : 'Needs Attention';
+
+                const medsOk  = d.meds_all_confirmed;
+                const cogOk   = !d.cognitive?.drift_alert;
+                const cogPct  = d.cognitive?.score_pct ?? null;
+
+                const medsLine = medsOk === null
+                    ? { dot: 'dot-grey',   text: 'No medication schedule set' }
+                    : medsOk
+                    ? { dot: 'dot-green',  text: 'All medications confirmed today' }
+                    : { dot: 'dot-orange', text: 'Missed medication dose(s)' };
+
+                const cogLine = cogPct === null
+                    ? { dot: 'dot-grey',   text: 'No cognitive data yet' }
+                    : cogOk
+                    ? { dot: 'dot-green',  text: `Cognitive score: ${cogPct}%` }
+                    : { dot: 'dot-orange', text: `Cognitive drift detected (${cogPct}%)` };
+
+                document.getElementById('statusBody').innerHTML = `
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                        <span style="font-size:1.2rem">${headerIcon}</span>
+                        <span style="font-weight:600;color:${headerColor}">${headerText}</span>
+                    </div>
+                    <div class="status-row">
+                        <div class="dot ${medsLine.dot}"></div>
+                        <span style="font-size:0.82rem;color:rgba(255,255,255,0.6)">${medsLine.text}</span>
+                    </div>
+                    <div class="status-row">
+                        <div class="dot ${cogLine.dot}"></div>
+                        <span style="font-size:0.82rem;color:rgba(255,255,255,0.6)">${cogLine.text}</span>
+                    </div>`;
+            } catch {
+                document.getElementById('statusBody').innerHTML =
+                    '<em style="color:rgba(255,255,255,0.25)">Status unavailable</em>';
+            }
+        }
+
+        async function handleFileUpload(file) {
+            if (!selectedSeniorId) {
+                alert("Please select a companion from the list first!");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const resp = await fetch(`/api/upload-story/${selectedSeniorId}`, {
+                method: 'POST',
+                body: formData
+            });
+            const result = await resp.json();
+            alert('Vesta has learned ' + result.added + ' new memories for ' + document.getElementById('currentSeniorName').innerText.replace('Manage ', '') + '!');
+        }
+
+        // For the manual file input
+        function onFileInputChange() {
+            const file = document.getElementById('fileInput').files[0];
+            if (file) handleFileUpload(file);
+        }
+    </script>
+</body>
+</html>
